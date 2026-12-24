@@ -1,0 +1,99 @@
+# Left4Hub -- lobby behaviour for the Left4Craft hub.
+#
+# Colour markup is the same everywhere: &0-&f and &k-&r for legacy codes,
+# &#RRGGBB for hex, &!rainbow<text> for a hue sweep, && for a literal ampersand.
+
+redis:
+  host: 127.0.0.1
+  port: 6379
+  username: ''
+  password: ''
+  database: 0
+  timeout-millis: 2000
+  max-connections: 4
+
+  # Shared with Left4Chat, the Velocity plugin and the Discord bot.
+  keys:
+    chat-channel: 'minecraft.chat'
+    broadcast-channel: 'minecraft.chat.global.out'
+    punish-channel: 'minecraft.punish'
+    console-channel-format: 'minecraft.console.{server}.in'
+
+# PostgreSQL. Same database as LuckPerms, LiteBans and Left4Chat.
+database:
+  host: localhost
+  port: 5432
+  database: postgres
+  user: postgres
+  password: ''
+  # 'verify-full' checks the certificate against the JVM trust store. Left4Hub
+  # picks the SSL factory itself, so there is no sslfactory setting here.
+  ssl-mode: verify-full
+  pool-size: 2
+
+  # Created by Left4Hub if missing. The only table this plugin owns --
+  # ProCosmetics' tables are reached through its API, not through SQL.
+  joined-table: joined_uuids
+
+lobby:
+  teleport-on-join: true
+
+  spawn:
+    x: 0.5
+    y: 64
+    z: 0.5
+    yaw: -90
+    pitch: 0
+
+  # Given on join. 'command' is run when the item is right-clicked, without the
+  # leading slash. Leave it empty for a decorative item.
+  items:
+    - slot: 0
+      material: COMPASS
+      name: '&9&lServer Selector'
+      command: 'game'
+    - slot: 4
+      material: BOOK
+      name: '&9&lHelp'
+      command: 'help'
+    - slot: 8
+      material: CHEST
+      name: '&9&lCosmetics'
+      command: 'cosmetics'
+
+  # All of these are bypassed in creative mode.
+  protections:
+    damage: true
+    hunger: true
+    block-break: true
+    block-place: true
+    item-drop: true
+    inventory-click: true
+    weather: true
+    crop-trampling: true
+
+# Rotated in order, one every interval.
+announcements:
+  interval-seconds: 1800
+  messages:
+    - '&8Left&44&6Bot &7>> &aVote daily at www.left4craft.org/vote for rewards!'
+    - '&8Left&44&6Bot &7>> &aGet cool perks at www.left4craft.org/shop'
+    - '&8Left&44&6Bot &7>> &aJoin Left4Craft on Discord at discord.left4craft.org'
+
+cosmetics:
+  # Treasure chest keys from ProCosmetics' treasure_chests.yml, indexed by the
+  # tier argument of /givecosmetic. A grant is written through the ProCosmetics
+  # API, which owns the shared database, so it is NOT relayed to other servers --
+  # relaying it would apply the grant once per server.
+  tiers:
+    - common
+    - rare
+    - legendary
+
+donations:
+  enabled: true
+  # Long polling means one request per this many seconds, and messages arrive
+  # within a second of being queued.
+  poll-seconds: 20
+  # Holds the AWS credentials and the SQS queue URL. Not created automatically.
+  config-file: stripe.json

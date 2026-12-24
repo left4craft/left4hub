@@ -1,0 +1,29 @@
+name: Left4Hub
+version: '${version}'
+main: me.sisko.left4hub.Left4Hub
+api-version: '1.21'
+description: Lobby behaviour, donations and cosmetics for the Left4Craft hub
+authors:
+  - Captain_Sisko
+
+# Commands are registered through Brigadier in Left4Hub#registerCommands, so
+# there is no commands: block here -- paper-plugin.yml does not accept one.
+
+dependencies:
+  server:
+    LiteBans:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    Left4Chat:
+      load: BEFORE
+      required: true
+      join-classpath: false
+    # join-classpath so /givecosmetic can call the ProCosmetics API. Its coin
+    # and treasure-chest tables are its own; writing to them directly was safe
+    # under 2.0.3's single JSON column and is not under 2.0.6's relational
+    # schema, which keys everything by an internal player id.
+    ProCosmetics:
+      load: BEFORE
+      required: false
+      join-classpath: true
