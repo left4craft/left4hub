@@ -3,16 +3,16 @@
 Lobby behaviour, donation processing and cosmetics for the Left4Craft hub. Runs
 on the hub server only.
 
-Rewritten for **Paper 26.2**, **PostgreSQL** and **AWS SDK v2**. The previous
+Rewritten for **Paper 26**, **PostgreSQL** and **AWS SDK v2**. The previous
 version targeted Paper 1.21.11, MariaDB and AWS SDK v1.
 
 ## Building
 
-Needs **Gradle 9** and **JDK 25** — Paper 26.2's API class files are major
-version 69.
+Needs **JDK 25** — Paper's API class files are major version 69. `gradlew`
+downloads the right Gradle.
 
 ```sh
-gradle build
+./gradlew build
 # -> build/libs/left4hub-2.0.0.jar
 ```
 
@@ -47,7 +47,7 @@ commands are in `build.gradle.kts`.
 
 | | |
 |---|---|
-| Server | Paper 26.2 |
+| Server | Paper 26.3 |
 | Java | 25 |
 | Required | LiteBans, Left4Chat, Redis, PostgreSQL |
 | Optional | ProCosmetics 2.0.6+ (needed for `/givecosmetic`) |
