@@ -10,7 +10,6 @@ luckperms = "5.5"
 jedis = "8.+"
 hikari = "7.+"
 postgresql = "42.+"
-awssdk = "2.+"
 # Paper bundles fastutil; this is only needed to read ProCosmetics API signatures.
 fastutil = "8.5.15"
 shadow = "9.+"
@@ -21,8 +20,6 @@ luckperms-api = { module = "net.luckperms:api", version.ref = "luckperms" }
 jedis = { module = "redis.clients:jedis", version.ref = "jedis" }
 hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
-aws-sqs = { module = "software.amazon.awssdk:sqs", version.ref = "awssdk" }
-aws-url-connection-client = { module = "software.amazon.awssdk:url-connection-client", version.ref = "awssdk" }
 fastutil-core = { module = "it.unimi.dsi:fastutil-core", version.ref = "fastutil" }
 
 [plugins]

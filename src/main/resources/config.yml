@@ -72,14 +72,6 @@ lobby:
     weather: true
     crop-trampling: true
 
-# Rotated in order, one every interval.
-announcements:
-  interval-seconds: 1800
-  messages:
-    - '&8Left&44&6Bot &7>> &aVote daily at www.left4craft.org/vote for rewards!'
-    - '&8Left&44&6Bot &7>> &aGet cool perks at www.left4craft.org/shop'
-    - '&8Left&44&6Bot &7>> &aJoin Left4Craft on Discord at discord.left4craft.org'
-
 cosmetics:
   # Treasure chest keys from ProCosmetics' treasure_chests.yml, indexed by the
   # tier argument of /givecosmetic. A grant is written through the ProCosmetics
@@ -89,11 +81,3 @@ cosmetics:
     - common
     - rare
     - legendary
-
-donations:
-  enabled: true
-  # Long polling means one request per this many seconds, and messages arrive
-  # within a second of being queued.
-  poll-seconds: 20
-  # Holds the AWS credentials and the SQS queue URL. Not created automatically.
-  config-file: stripe.json
