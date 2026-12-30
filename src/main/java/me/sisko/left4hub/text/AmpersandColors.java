@@ -14,8 +14,8 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
  * Parses the ampersand markup Left4Craft chat is written in.
  *
  * <p>The Adventure rewrite of the ampersand parser Left4Chat and
- * Nicky share, so lobby items and announcements are written the same way as
- * everything else on the network:
+ * Nicky share, so lobby items are written the same way as everything else
+ * on the network:
  *
  * <ul>
  *   <li>{@code &0}-{@code &9}, {@code &a}-{@code &f} -- a colour, which also

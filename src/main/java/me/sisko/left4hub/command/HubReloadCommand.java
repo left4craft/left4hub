@@ -9,8 +9,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /hubreload} -- console only, re-reads config.yml, stripe.json and the
- * connections.
+ * {@code /hubreload} -- console only, re-reads config.yml and the connections.
  */
 public final class HubReloadCommand implements BasicCommand {
 

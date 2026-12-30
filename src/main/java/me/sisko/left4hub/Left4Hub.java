@@ -2,30 +2,27 @@ package me.sisko.left4hub;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Level;
 
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import litebans.api.Events;
 import me.sisko.left4hub.command.GiveCosmeticCommand;
 import me.sisko.left4hub.command.HubReloadCommand;
-import me.sisko.left4hub.donation.DonationListener;
 import me.sisko.left4hub.lobby.LobbyListener;
 import me.sisko.left4hub.redis.RedisBridge;
 import me.sisko.left4hub.sql.HubDatabase;
 import me.sisko.left4hub.text.AmpersandColors;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitTask;
 
 /**
- * Lobby behaviour, donations and cosmetics for the Left4Craft hub.
+ * Lobby behaviour and cosmetics for the Left4Craft hub.
  *
- * <p>The Paper 26.2 rewrite. Beyond the API upgrade, three things are
- * structurally different: the database is PostgreSQL rather than MariaDB, the
- * AWS SDK is v2 rather than the end-of-life v1, and the plugin no longer opens
- * an SSH tunnel to a WordPress database on shared hosting -- that code had been
- * commented out for years and its credentials are gone from the config.
+ * <p>The Paper 26.2 rewrite. Beyond the API upgrade, two things are
+ * structurally different: the database is PostgreSQL rather than MariaDB, and
+ * the plugin no longer opens an SSH tunnel to a WordPress database on shared
+ * hosting -- that code had been commented out for years and its credentials are
+ * gone from the config.
  */
 public final class Left4Hub extends JavaPlugin {
 
@@ -34,11 +31,6 @@ public final class Left4Hub extends JavaPlugin {
     private HubDatabase database;
     private LobbyListener lobby;
     private PunishmentBridge punishments;
-    private DonationListener donations;
-
-    private final AtomicInteger announcementIndex = new AtomicInteger();
-    private BukkitTask announcementTask;
-    private BukkitTask donationTask;
 
     @Override
     public void onEnable() {
@@ -70,7 +62,7 @@ public final class Left4Hub extends JavaPlugin {
     }
 
     /**
-     * Re-reads config.yml and stripe.json and rebuilds every connection.
+     * Re-reads config.yml and rebuilds every connection.
      *
      * @throws Exception if the new settings are unusable
      */
@@ -87,27 +79,12 @@ public final class Left4Hub extends JavaPlugin {
         database = new HubDatabase(getLogger(), config.database());
         database.createTables();
 
-        scheduleAnnouncements();
-        startDonationPolling();
-
         getLogger().info("Redis " + config.redis().host() + ":" + config.redis().port()
                 + ", Postgres " + config.database().host() + ":" + config.database().port()
                 + "/" + config.database().database());
     }
 
     private void stop() {
-        if (announcementTask != null) {
-            announcementTask.cancel();
-            announcementTask = null;
-        }
-        if (donationTask != null) {
-            donationTask.cancel();
-            donationTask = null;
-        }
-        if (donations != null) {
-            donations.close();
-            donations = null;
-        }
         if (redis != null) {
             redis.close();
             redis = null;
@@ -116,46 +93,6 @@ public final class Left4Hub extends JavaPlugin {
             database.close();
             database = null;
         }
-    }
-
-    private void scheduleAnnouncements() {
-        List<String> messages = config.announcements().messages();
-        if (messages.isEmpty() || config.announcements().intervalSeconds() <= 0) {
-            return;
-        }
-
-        announcementIndex.set(0);
-        long ticks = config.announcements().intervalSeconds() * 20L;
-
-        // The old plugin ran one repeating task per message, each on a 90-minute
-        // period staggered by 30 minutes, which is a fragile way of writing
-        // "rotate through them every 30 minutes".
-        announcementTask = getServer().getScheduler().runTaskTimer(this, () -> {
-            int index = announcementIndex.getAndUpdate(i -> (i + 1) % messages.size());
-            announce(messages.get(index));
-        }, ticks, ticks);
-    }
-
-    private void startDonationPolling() {
-        if (!config.donations().enabled()) {
-            getLogger().info("Donation polling is disabled.");
-            return;
-        }
-
-        try {
-            donations = DonationListener.open(this, config.donations().configFile());
-        } catch (Exception e) {
-            getLogger().log(Level.WARNING,
-                    "Donation polling is off: " + e.getMessage(), e);
-            return;
-        }
-
-        long ticks = Math.max(1, config.donations().pollSeconds()) * 20L;
-        donationTask = getServer().getScheduler().runTaskTimerAsynchronously(this, () -> {
-            if (donations != null) {
-                donations.poll();
-            }
-        }, ticks, ticks);
     }
 
     private void registerCommands() {
@@ -177,16 +114,6 @@ public final class Left4Hub extends JavaPlugin {
     }
 
     /**
-     * Announces a line to the whole network, through Left4Chat's
-     * {@code /announce}.
-     *
-     * @param message the ampersand markup to announce
-     */
-    public void announce(String message) {
-        getServer().dispatchCommand(getServer().getConsoleSender(), "announce " + message);
-    }
-
-    /**
      * Publishes the network-wide "first time here" notice if this really is the
      * player's first join.
      *
@@ -203,15 +130,6 @@ public final class Left4Hub extends JavaPlugin {
                 getLogger().fine(uuid + " has joined before.");
             }
         });
-    }
-
-    /**
-     * Runs work on the main thread.
-     *
-     * @param runnable the work
-     */
-    public void runOnMainThread(Runnable runnable) {
-        getServer().getScheduler().runTask(this, runnable);
     }
 
     /**

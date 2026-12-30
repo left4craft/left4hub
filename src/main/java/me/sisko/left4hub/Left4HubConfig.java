@@ -13,28 +13,23 @@ import org.bukkit.configuration.file.FileConfiguration;
 /**
  * An immutable snapshot of {@code config.yml}.
  *
- * <p>The spawn point, the hotbar items, the three rotating announcements, the
- * treasure-chest tiers and every lobby protection
- * were compiled into the old jar. The unused {@code remote} and {@code ssh}
- * blocks -- an SSH tunnel to a WordPress database on shared hosting, whose code
- * had been commented out for years -- are gone.
+ * <p>The spawn point, the hotbar items, the treasure-chest tiers and every
+ * lobby protection were compiled into the old jar. The unused {@code remote}
+ * and {@code ssh} blocks -- an SSH tunnel to a WordPress database on shared
+ * hosting, whose code had been commented out for years -- are gone.
  *
- * @param redis         Redis connection details
- * @param keys          Redis keys and channels
- * @param database      Postgres connection details
- * @param lobby         lobby behaviour
- * @param announcements the rotating announcements
- * @param cosmetics     treasure-chest tier names
- * @param donations     Stripe donation polling
+ * @param redis     Redis connection details
+ * @param keys      Redis keys and channels
+ * @param database  Postgres connection details
+ * @param lobby     lobby behaviour
+ * @param cosmetics treasure-chest tier names
  */
 public record Left4HubConfig(
         RedisBridge.Settings redis,
         Keys keys,
         HubDatabase.Settings database,
         Lobby lobby,
-        Announcements announcements,
-        Cosmetics cosmetics,
-        Donations donations) {
+        Cosmetics cosmetics) {
 
     /**
      * @param chatChannel          cross-server chat, where the first-join notice goes
@@ -100,24 +95,9 @@ public record Left4HubConfig(
     }
 
     /**
-     * @param intervalSeconds gap between announcements
-     * @param messages        the rotation
-     */
-    public record Announcements(int intervalSeconds, List<String> messages) {
-    }
-
-    /**
      * @param tiers ProCosmetics treasure-chest keys, indexed by the tier argument
      */
     public record Cosmetics(List<String> tiers) {
-    }
-
-    /**
-     * @param enabled     whether to poll the queue at all
-     * @param pollSeconds gap between polls
-     * @param configFile  the Stripe/AWS credentials file in the plugin folder
-     */
-    public record Donations(boolean enabled, int pollSeconds, String configFile) {
     }
 
     /**
@@ -133,9 +113,7 @@ public record Left4HubConfig(
         ConfigurationSection lobby = section(config, "lobby");
         ConfigurationSection spawn = section(config, "lobby.spawn");
         ConfigurationSection protections = section(config, "lobby.protections");
-        ConfigurationSection announcements = section(config, "announcements");
         ConfigurationSection cosmetics = section(config, "cosmetics");
-        ConfigurationSection donations = section(config, "donations");
 
         return new Left4HubConfig(
                 new RedisBridge.Settings(
@@ -178,14 +156,7 @@ public record Left4HubConfig(
                                 protections.getBoolean("inventory-click", true),
                                 protections.getBoolean("weather", true),
                                 protections.getBoolean("crop-trampling", true))),
-                new Announcements(
-                        announcements.getInt("interval-seconds", 1800),
-                        List.copyOf(announcements.getStringList("messages"))),
-                new Cosmetics(List.copyOf(cosmetics.getStringList("tiers"))),
-                new Donations(
-                        donations.getBoolean("enabled", true),
-                        donations.getInt("poll-seconds", 10),
-                        donations.getString("config-file", "stripe.json")));
+                new Cosmetics(List.copyOf(cosmetics.getStringList("tiers"))));
     }
 
     private static List<Lobby.Item> items(ConfigurationSection lobby) {

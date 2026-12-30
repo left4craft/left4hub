@@ -4,8 +4,8 @@ plugins {
 }
 
 group = "me.sisko"
-version = "2.0.0"
-description = "Lobby behaviour, donations and cosmetics for the Left4Craft hub"
+version = "2.1.0"
+description = "Lobby behaviour and cosmetics for the Left4Craft hub"
 
 java {
     // Paper's API class files are major version 69 (Java 25), so the
@@ -38,20 +38,6 @@ dependencies {
     implementation(libs.jedis)
     implementation(libs.hikaricp)
     implementation(libs.postgresql)
-
-    // AWS SDK v2. The old plugin used v1, which reached end of support in
-    // December 2025 and no longer receives security fixes. url-connection-client
-    // is the smallest HTTP implementation the SDK ships; without it the SDK
-    // drags in the whole of Netty for what amounts to one polling GET.
-    implementation(libs.aws.sqs) {
-        // The SDK ships three HTTP implementations and depends on two of them
-        // by default. Netty and Apache HttpClient 5 together are about 7 MB of
-        // jar for what amounts to one polling request every twenty seconds.
-        exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
-        exclude(group = "software.amazon.awssdk", module = "apache-client")
-        exclude(group = "software.amazon.awssdk", module = "apache5-client")
-    }
-    implementation(libs.aws.url.connection.client)
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -79,9 +65,6 @@ tasks.shadowJar {
         "io.vavr",
         "com.zaxxer.hikari",
         "org.postgresql",
-        "software.amazon.awssdk",
-        "software.amazon.eventstream",
-        "org.reactivestreams",
     ).forEach { relocate(it, "me.sisko.left4hub.lib.$it") }
 
     dependencies {
